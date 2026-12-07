@@ -4774,70 +4774,81 @@ test_tool_calling.py::test_local_search_finds_matching_document PASSED</code></p
     </footer>
 
     <script>
-        // Estimates reading time from the word count of the main article
-        // content (everything inside .content blocks) and inserts a small
-        // "X min read" badge right after the <h1>. Skips insertion if a
-        // badge already exists, to avoid duplicates on repeat runs.
-        function addReadingTime() {
-            var h1 = document.querySelector("h1");
-            if (!h1 || document.querySelector(".ds-reading-time")) return;
+        <script>
+(function () {
+    "use strict";
 
-            var contentBlocks = document.querySelectorAll(".content");
-            if (!contentBlocks.length) return;
+    // Estimates reading time
+    function addReadingTime() {
+        var h1 = document.querySelector("h1");
+        if (!h1 || document.querySelector(".ds-reading-time")) return;
 
-            var totalWords = 0;
-            contentBlocks.forEach(function (block) {
+        var contentBlocks = document.querySelectorAll(".content");
+        if (!contentBlocks.length) return;
+
+        var totalWords = 0;
+        contentBlocks.forEach(function (block) {
             var text = block.innerText || "";
             totalWords += text.trim().split(/\s+/).filter(Boolean).length;
-            });
+        });
 
-            var wordsPerMinute = 200;
-            var minutes = Math.max(1, Math.round(totalWords / wordsPerMinute));
+        var wordsPerMinute = 200;
+        var minutes = Math.max(1, Math.round(totalWords / wordsPerMinute));
 
-            var badge = document.createElement("p");
-            badge.className = "ds-reading-time";
-            badge.textContent = minutes + " min read";
-            badge.style.fontSize = "13px";
-            badge.style.color = "#94a3b8";
-            badge.style.margin = "4px 0 16px";
+        var badge = document.createElement("p");
+        badge.className = "ds-reading-time";
+        badge.textContent = minutes + " min read";
+        badge.style.fontSize = "13px";
+        badge.style.color = "#94a3b8";
+        badge.style.margin = "4px 0 16px";
 
-            h1.insertAdjacentElement("afterend", badge);
-        }
+        h1.insertAdjacentElement("afterend", badge);
+    }
 
-        document.addEventListener("DOMContentLoaded", addReadingTime);
-        
+    document.addEventListener("DOMContentLoaded", addReadingTime);
 
-        // Highlights the active Table of Contents link as the user scrolls
-        // through the Part, module, and subsection sections. Uses IntersectionObserver for
-        // performance (no scroll-event polling).
-        function initTocScrollSpy() {
-            var tocLinks = document.querySelectorAll(".table-of-contents-section a[href^='#']");
-            if (!tocLinks.length) return;
+    // Highlights the active Table of Contents link
+    function initTocScrollSpy() {
+        var tocLinks = document.querySelectorAll(
+            ".table-of-contents-section a[href^='#']"
+        );
 
-            var sections = Array.from(tocLinks)
-            .map(function (link) { return document.querySelector(link.getAttribute("href")); })
+        if (!tocLinks.length) return;
+
+        var sections = Array.from(tocLinks)
+            .map(function (link) {
+                return document.querySelector(link.getAttribute("href"));
+            })
             .filter(Boolean);
 
-            if (!sections.length) return;
+        if (!sections.length) return;
 
-            var observer = new IntersectionObserver(function (entries) {
+        var observer = new IntersectionObserver(function (entries) {
             entries.forEach(function (entry) {
                 if (!entry.isIntersecting) return;
+
                 var id = "#" + entry.target.id;
+
                 tocLinks.forEach(function (link) {
-                link.classList.toggle("active", link.getAttribute("href") === id);
+                    link.classList.toggle(
+                        "active",
+                        link.getAttribute("href") === id
+                    );
                 });
             });
-            }, { rootMargin: "-30% 0px -60% 0px" });
+        }, { rootMargin: "-30% 0px -60% 0px" });
 
-            sections.forEach(function (section) { observer.observe(section); });
-        }
-
-        document.addEventListener("DOMContentLoaded", function () {
-            addCopyButtons();
-            initTocScrollSpy();
+        sections.forEach(function (section) {
+            observer.observe(section);
         });
-        })();
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        initTocScrollSpy();
+    });
+
+})();
+</script>
         </script>
 
     <script src="../../Prism/prism.js"></script>
